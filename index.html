@@ -6,12 +6,12 @@
 <div class="card"><b>Avspillingsenhet</b><p class="muted">Åpne Spotify på Android-telefonen og spill av en sang et øyeblikk. Gå tilbake hit og trykk «Finn enheter».</p><button class="secondary" id="devices">Finn enheter</button><select id="device"><option value="">Velg enhet</option></select></div>
 <div class="card"><b>🎬 1. O Fortuna</b><p class="muted">Carl Orff · 0:00–0:22 (22 sekunder)</p><button id="orff">▶ SPILL ÅPNING</button></div>
 <div class="card"><b>🎷 2. Careless Whisper</b><p class="muted">George Michael · 0:00–0:06 (6 sekunder)</p><button id="careless">▶ SPILL SAKSOFON</button></div>
-<div class="card"><b>🇧🇷 3. Samba de Janeiro</b><p class="muted">Bellini · 1:25–1:42 (17 sekunder)</p><button id="samba">▶ SPILL SAMBA</button></div><button class="danger" id="stop">■ STOPP ALL MUSIKK</button>
+<div class="card"><b>🇧🇷 3. Samba de Janeiro</b><p class="muted">Bellini · 0:28–0:45 (17 sekunder)</p><button id="samba">▶ SPILL SAMBA</button></div><button class="danger" id="stop">■ STOPP ALL MUSIKK</button>
 <p id="status" class="status" role="status">Klar.</p><p class="muted">Denne siden må ligge på en HTTPS-adresse som også er registrert som Redirect URI i Spotify Developer Dashboard. Ingen Client Secret brukes. Avspilling krever Spotify Premium, nett og aktiv Spotify-enhet. Automatisk stopp er best-effort og kan bli forsinket. Test før talen.</p>
 <script>
 'use strict';
 const CLIENT_ID='abb4b30599274825881b6fff90b61365';
-const TRACKS={orff:{uri:'spotify:track:6xez71zpAqQ6N5i8E1jHlD',start:0,duration:22000,label:'O Fortuna'},careless:{uri:'spotify:track:5WDLRQ3VCdVrKw0njWe5E5',start:0,duration:6000,label:'Careless Whisper'},samba:{uri:'spotify:track:5maNhiEpDJGNiSzDTaQWg7',start:85000,duration:17000,label:'Samba de Janeiro'}};
+const TRACKS={orff:{uri:'spotify:track:6xez71zpAqQ6N5i8E1jHlD',start:0,duration:22000,label:'O Fortuna'},careless:{uri:'spotify:track:5WDLRQ3VCdVrKw0njWe5E5',start:0,duration:6000,label:'Careless Whisper'},samba:{uri:'spotify:track:5aIfLbdgkbH7NbQryd1poB',start:28000,duration:17000,label:'Samba de Janeiro'}};
 const REDIRECT=location.origin+location.pathname;
 const SCOPE='user-modify-playback-state user-read-playback-state';
 const $=id=>document.getElementById(id);
