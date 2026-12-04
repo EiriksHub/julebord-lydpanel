@@ -4,13 +4,14 @@
 <body><h1>🎭 Julebord – Spotify-lydpanel</h1>
 <div class="card"><div id="auth">Ikke tilkoblet Spotify.</div><button id="login">Koble til Spotify</button><button class="secondary" id="logout">Koble fra</button></div>
 <div class="card"><b>Avspillingsenhet</b><p class="muted">Åpne Spotify på Android-telefonen og spill av en sang et øyeblikk. Gå tilbake hit og trykk «Finn enheter».</p><button class="secondary" id="devices">Finn enheter</button><select id="device"><option value="">Velg enhet</option></select></div>
-<div class="card"><b>🇧🇷 Samba de Janeiro</b><p class="muted">Bellini · 1:25–1:42 (17 sekunder)</p><button id="samba">▶ SPILL SAMBA</button><button class="danger" id="stop">■ STOPP</button></div>
-<div class="card"><b>Andre lydinnslag</b><p class="muted">Dramatisk åpning og saksofon kan legges til når låtene er valgt.</p></div>
+<div class="card"><b>🎬 1. O Fortuna</b><p class="muted">Carl Orff · 0:00–0:22 (22 sekunder)</p><button id="orff">▶ SPILL ÅPNING</button></div>
+<div class="card"><b>🎷 2. Careless Whisper</b><p class="muted">George Michael · 0:00–0:06 (6 sekunder)</p><button id="careless">▶ SPILL SAKSOFON</button></div>
+<div class="card"><b>🇧🇷 3. Samba de Janeiro</b><p class="muted">Bellini · 1:25–1:42 (17 sekunder)</p><button id="samba">▶ SPILL SAMBA</button></div><button class="danger" id="stop">■ STOPP ALL MUSIKK</button>
 <p id="status" class="status" role="status">Klar.</p><p class="muted">Denne siden må ligge på en HTTPS-adresse som også er registrert som Redirect URI i Spotify Developer Dashboard. Ingen Client Secret brukes. Avspilling krever Spotify Premium, nett og aktiv Spotify-enhet. Automatisk stopp er best-effort og kan bli forsinket. Test før talen.</p>
 <script>
 'use strict';
 const CLIENT_ID='abb4b30599274825881b6fff90b61365';
-const TRACK='spotify:track:5maNhiEpDJGNiSzDTaQWg7';
+const TRACKS={orff:{uri:'spotify:track:6xez71zpAqQ6N5i8E1jHlD',start:0,duration:22000,label:'O Fortuna'},careless:{uri:'spotify:track:5WDLRQ3VCdVrKw0njWe5E5',start:0,duration:6000,label:'Careless Whisper'},samba:{uri:'spotify:track:5maNhiEpDJGNiSzDTaQWg7',start:85000,duration:17000,label:'Samba de Janeiro'}};
 const REDIRECT=location.origin+location.pathname;
 const SCOPE='user-modify-playback-state user-read-playback-state';
 const $=id=>document.getElementById(id);
@@ -29,7 +30,7 @@ async function callback(){const q=new URLSearchParams(location.search);if(q.has(
 async function devices(){const d=await api('/me/player/devices');const select=$('device');select.innerHTML='';for(const item of d.devices||[]){const opt=document.createElement('option');opt.value=item.id;opt.textContent=item.name+' ('+item.type+')'+(item.is_active?' – aktiv':'');select.append(opt);if(item.is_active)select.value=item.id;}if(!select.options.length){select.add(new Option('Ingen enhet funnet',''));say('Åpne Spotify-appen og spill av noe. Prøv igjen.')}else say('Velg enheten som skal spille.');}
 function device(){const id=$('device').value;if(!id)throw Error('Velg en avspillingsenhet først.');return id;}
 async function stop(){if(timer){clearTimeout(timer);timer=null;}await api('/me/player/pause?device_id='+encodeURIComponent(device()),'PUT');say('Musikken stoppet.');}
-async function samba(){if(timer){clearTimeout(timer);timer=null;}const id=device();await api('/me/player/play?device_id='+encodeURIComponent(id),'PUT',{uris:[TRACK],position_ms:85000});say('Samba startet. Forsøker å stoppe om 17 sekunder …');timer=setTimeout(async()=>{timer=null;try{await api('/me/player/pause?device_id='+encodeURIComponent(id),'PUT');say('Samba stoppet.')}catch(e){say('Automatisk stopp feilet: '+e.message+' – trykk STOPP i Spotify.') }},17000);}
-$('login').onclick=()=>login().catch(e=>say(e.message));$('logout').onclick=()=>{if(timer)clearTimeout(timer);sessionStorage.removeItem('spotify_tokens');$('auth').textContent='Ikke tilkoblet';say('Koblet fra.')};$('devices').onclick=()=>devices().catch(e=>say(e.message));$('samba').onclick=()=>samba().catch(e=>say(e.message));$('stop').onclick=()=>stop().catch(e=>say(e.message));
+async function playClip(key){if(timer){clearTimeout(timer);timer=null;}const id=device(),clip=TRACKS[key];await api('/me/player/play?device_id='+encodeURIComponent(id),'PUT',{uris:[clip.uri],position_ms:clip.start});say(clip.label+' startet. Forsøker å stoppe om '+(clip.duration/1000)+' sekunder …');timer=setTimeout(async()=>{timer=null;try{await api('/me/player/pause?device_id='+encodeURIComponent(id),'PUT');say(clip.label+' stoppet.')}catch(e){say('Automatisk stopp feilet: '+e.message+' – trykk STOPP i Spotify.')}},clip.duration);}
+$('login').onclick=()=>login().catch(e=>say(e.message));$('logout').onclick=()=>{if(timer)clearTimeout(timer);sessionStorage.removeItem('spotify_tokens');$('auth').textContent='Ikke tilkoblet';say('Koblet fra.')};$('devices').onclick=()=>devices().catch(e=>say(e.message));for(const key of Object.keys(TRACKS))$(key).onclick=()=>playClip(key).catch(e=>say(e.message));$('stop').onclick=()=>stop().catch(e=>say(e.message));
 if(tokens())$('auth').textContent='Spotify tilkoblet';callback().catch(e=>say('Feil: '+e.message));
 </script></body></html>
